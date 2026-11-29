@@ -14,7 +14,7 @@ export function LandingFeatures() {
             Built for how memory works
           </h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 sm:text-base">
-            Every card pairs clean pronunciation, synced lyric context, and active recall—never random flashcards.
+            Word of the Day, on-demand song search, studio pronunciation, shareable postcards, daily reminders, Spotify playlist export, and multi-device practice.
           </p>
         </div>
 

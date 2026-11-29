@@ -20,7 +20,7 @@ export function LandingHero() {
             />
             <span className="inline-flex items-center gap-2 rounded-full border border-[#0B4D2E]/20 bg-[#E8F5EE] px-3.5 py-1 text-xs font-bold tracking-wide text-[#0B4D2E] dark:border-[#3DCF7A]/25 dark:bg-[#3DCF7A]/10 dark:text-[#8EE7B0]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0B4D2E] dark:bg-[#3DCF7A]" />
-              Web &amp; Android · 6 Languages
+              Web &middot; Android &middot; Wear OS &middot; 6 Languages
             </span>
           </div>
 
@@ -31,7 +31,7 @@ export function LandingHero() {
           </h1>
 
           <p className="landing-hero-subtext">
-            Every day Harmonix finds a Word of the Day in verified song lyrics. Hear native pronunciation, play a 30-second song preview around the line, and review until it sticks.
+            Every day Harmonix picks a Word of the Day from verified song lyrics. Hear native pronunciation, play a 30-second song preview, search any track, share word postcards, and lock in vocabulary with three-choice review.
           </p>
 
           <div className="landing-hero-actions">

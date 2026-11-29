@@ -2,15 +2,25 @@
 'use client';
 
 import {
-  Badge,
-  Bar,
-  Button,
+  Check,
+  ExternalLink,
+  Flame,
+  FolderPlus,
+  Music2,
+  Pause,
+  Play,
+  RefreshCw,
+  RotateCw,
+  Share2,
+  Sparkles,
+  Target,
+  Volume2,
+} from 'lucide-react';
+import {
   Icon,
   LockScreen,
-  Meter,
   Notification,
   Phone,
-  Row,
   Stage,
   Toast,
   Window,
@@ -20,25 +30,25 @@ import { useStageTheme } from './useStageTheme';
 import './harmonix-look.css';
 
 interface HeroState {
-  playing: boolean;
-  progress: number;
+  speaking: boolean;
   flipped: boolean;
+  playing: boolean;
   saved: boolean;
   notified: boolean;
 }
 
 const INITIAL: HeroState = {
-  playing: false,
-  progress: 0.18,
+  speaking: false,
   flipped: false,
+  playing: false,
   saved: false,
   notified: false,
 };
 
 const POSTER: HeroState = {
-  playing: true,
-  progress: 0.56,
+  speaking: false,
   flipped: true,
+  playing: true,
   saved: true,
   notified: true,
 };
@@ -46,109 +56,163 @@ const POSTER: HeroState = {
 const REMINDER_WALLPAPER =
   'radial-gradient(120% 70% at 30% 0%, rgba(61,207,122,0.28), transparent 60%), linear-gradient(175deg, #0b2419 0%, #091510 55%, #070b09 100%)';
 
-const QUEUE_FILLERS = [
-  { w: 132, sub: 86, badge: 44 },
-  { w: 108, sub: 74, badge: 44 },
-  { w: 124, sub: 92, badge: 44 },
-];
-
 async function runHeroScript(a: Act<HeroState>) {
-  a.mark('hear');
-  await a.wait(650);
-  await a.click('hear');
-  await a.set({ playing: true, progress: 0.42 });
-  await a.wait(600);
+  a.mark('speak');
+  await a.wait(500);
+  await a.click('speak');
+  await a.set({ speaking: true });
+  await a.wait(550);
+  await a.set({ speaking: false });
 
   a.mark('flip');
   await a.click('flip');
-  await a.set({ flipped: true, progress: 0.56 });
-  await a.wait(850);
+  await a.set({ flipped: true });
+  await a.wait(700);
+
+  a.mark('hear');
+  await a.click('hear');
+  await a.set({ playing: true });
+  await a.wait(550);
 
   a.mark('save');
   await a.click('save');
-  await a.set({ saved: true, progress: 0.72 });
+  await a.set({ saved: true });
   await a.wait(450);
   await a.set({ notified: true });
 
   a.mark('payoff');
-  await a.wait(3200);
+  await a.wait(3000);
   await a.set({
-    playing: false,
-    progress: 0.18,
+    speaking: false,
     flipped: false,
+    playing: false,
     saved: false,
     notified: false,
   });
-  await a.wait(700);
+  await a.wait(650);
 }
 
-function WordCardInner({ s }: { s: HeroState }) {
+function DailyWordInner({ s, compact = false }: { s: HeroState; compact?: boolean }) {
   return (
-    <div className="hx-word-card" data-target="flip" data-flipped={s.flipped}>
-      <div className="hx-word-head">
-        <div className="hx-word-song">
-          <img
-            src="/hero-album-cover.jpg"
-            alt="Album artwork for Échame La Culpa"
-            className="hx-album-thumb"
-          />
-          <div style={{ minWidth: 0 }}>
-            <p className="hx-eyebrow">Word of the Day</p>
-            <p className="hx-song-title">Échame La Culpa · Luis Fonsi &amp; Demi Lovato</p>
+    <div className="hx-wotd-shell" data-compact={compact || undefined}>
+      <div className="hx-wotd-topbar">
+        <div className="hx-wotd-title-wrap">
+          <Sparkles className="hx-wotd-sparkle" size={12} strokeWidth={2.2} aria-hidden />
+          <span className="hx-wotd-label">WORD OF THE DAY</span>
+          <span className="hx-wotd-ready">5 READY</span>
+        </div>
+        <div className="hx-wotd-next">
+          <RefreshCw size={11} strokeWidth={2.2} aria-hidden />
+          <span>NEXT WORD</span>
+        </div>
+      </div>
+
+      <p className="hx-wotd-queue">5 queued &mdash; next word is instant.</p>
+
+      <div className="hx-wotd-body">
+        <div className="hx-wotd-card" data-target="flip" data-flipped={s.flipped}>
+          {!s.flipped ? (
+            <div className="hx-wotd-front">
+              <div className="hx-wotd-word">culpa</div>
+              <div className="hx-wotd-meta-wrap">
+                <div className="hx-wotd-meta">
+                  <span className="hx-wotd-ipa">/&#712;kul.pa/</span>
+                  <span
+                    className="hx-wotd-speak"
+                    data-target="speak"
+                    data-speaking={s.speaking || undefined}
+                  >
+                    <Volume2 size={13} strokeWidth={2.2} aria-hidden />
+                  </span>
+                  <span className="hx-wotd-pill">NOUN</span>
+                  <span className="hx-wotd-meaning">blame, fault</span>
+                  <span className="hx-wotd-pill hx-wotd-pill--muted">EN</span>
+                </div>
+                <p className="hx-wotd-flip-hint">
+                  <RotateCw size={10} strokeWidth={2.4} aria-hidden />
+                  <span>TAP FOR CONTEXT</span>
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="hx-wotd-back">
+              <p className="hx-wotd-flip-hint">
+                <RotateCw size={10} strokeWidth={2.4} aria-hidden />
+                <span>TAP TO FLIP BACK</span>
+              </p>
+              <div className="hx-wotd-back-body">
+                <div className="hx-wotd-credit">
+                  <Music2 size={11} strokeWidth={2.2} aria-hidden />
+                  <span>FOUND IN &Eacute;chame La Culpa &middot; Luis Fonsi &amp; Demi Lovato</span>
+                </div>
+                <blockquote className="hx-wotd-quote">
+                  &ldquo;No eres t&uacute;, soy yo, <mark className="hx-lyric-mark">&eacute;chame la culpa</mark>&rdquo;
+                </blockquote>
+                <p className="hx-wotd-timing">WORD AROUND 0:42 &middot; 0:30 PREVIEW</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="hx-wotd-actions">
+          <div
+            className="hx-wotd-btn hx-wotd-btn--primary"
+            data-target="hear"
+            data-active={s.playing || undefined}
+          >
+            {s.playing ? (
+              <Pause size={11} strokeWidth={2.4} aria-hidden />
+            ) : (
+              <Play size={11} strokeWidth={2.4} aria-hidden />
+            )}
+            <span>{s.playing ? 'PAUSE' : 'HEAR IT'}</span>
+          </div>
+          <div className="hx-wotd-btn hx-wotd-btn--dark" data-target="share">
+            <Share2 size={11} strokeWidth={2.2} aria-hidden />
+            <span>SHARE</span>
+          </div>
+          <div
+            className="hx-wotd-btn hx-wotd-btn--dark"
+            data-target="save"
+            data-saved={s.saved || undefined}
+          >
+            {s.saved ? (
+              <Check size={11} strokeWidth={2.4} aria-hidden />
+            ) : (
+              <FolderPlus size={11} strokeWidth={2.2} aria-hidden />
+            )}
+            <span>{s.saved ? 'SAVED' : 'SAVE'}</span>
+          </div>
+          <div className="hx-wotd-btn hx-wotd-btn--spotify">
+            <ExternalLink size={11} strokeWidth={2.2} aria-hidden />
+            <span>SPOTIFY</span>
           </div>
         </div>
-        <Badge tone={s.playing ? 'success' : 'neutral'} dot={s.playing}>
-          {s.playing ? '0:14' : '0:30'}
-        </Badge>
       </div>
+    </div>
+  );
+}
 
-      <div className="hx-word-row">
-        <span className="hx-word-main">culpa</span>
-        <span className="hx-word-ipa">/ˈkul.pa/</span>
+function PracticeStrip({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="hx-practice-strip" data-compact={compact || undefined}>
+      <div className="hx-practice-pill">
+        <Flame size={11} strokeWidth={2.2} className="hx-practice-icon" aria-hidden />
+        <span>9 DAYS</span>
       </div>
-
-      <div className="hx-reveal">
-        {s.flipped ? (
-          <>
-            <div className="hx-meaning-line">
-              <span className="hx-meaning-pill">blame, fault</span>
-              <span>noun · B1</span>
-            </div>
-            <p className="hx-lyric-line">
-              &ldquo;No eres tú, soy yo, <span className="hx-lyric-hit">échame la culpa</span>&rdquo;
-            </p>
-          </>
-        ) : (
-          <p className="hx-hint-line">Tap card to reveal meaning &amp; lyric line</p>
-        )}
-      </div>
-
-      <div className="hx-progress-wrap">
-        <Meter value={s.progress} tone="accent" />
-        <div className="hx-times">
-          <span>{s.playing ? '0:14' : '0:05'}</span>
-          <span>0:30 preview</span>
+      <div className="hx-practice-pill hx-practice-pill--goal">
+        <div className="hx-goal-top">
+          <span className="hx-goal-label">
+            <Target size={10} strokeWidth={2.2} aria-hidden />
+            <span>TODAY</span>
+          </span>
+          <span>8/10</span>
+        </div>
+        <div className="hx-goal-track">
+          <div className="hx-goal-fill" style={{ width: '80%' }} />
         </div>
       </div>
-
-      <div className="hx-actions">
-        <Button
-          data-target="hear"
-          variant="primary"
-          size="medium"
-          icon={<Icon name={s.playing ? 'pause' : 'play'} filled size={13} />}
-        >
-          {s.playing ? 'Playing 0:14' : 'Hear it'}
-        </Button>
-        <Button
-          data-target="save"
-          variant="secondary"
-          size="medium"
-          icon={<Icon name={s.saved ? 'check' : 'plus'} size={13} />}
-        >
-          {s.saved ? 'Saved' : 'Playlist'}
-        </Button>
-      </div>
+      <span className="hx-practice-link">1 WORD TO REVIEW TODAY &rarr;</span>
     </div>
   );
 }
@@ -160,8 +224,8 @@ export function HeroStage() {
     <div className="hx-hero-stage-wrap look-harmonix">
       <Stage<HeroState>
         width={680}
-        height={450}
-        compact={{ below: 580, width: 358, height: 420 }}
+        height={476}
+        compact={{ below: 580, width: 358, height: 472 }}
         theme={theme}
         initial={INITIAL}
         poster={POSTER}
@@ -183,31 +247,9 @@ export function HeroStage() {
                 chrome="native"
                 className="hx-hero-window"
               >
-                <div className="hx-win-top">
-                  <div className="hx-win-brand">
-                    <img src="/logo-mark.png" alt="Harmonix" className="hx-win-logo" />
-                    <Badge tone="neutral">ES → EN</Badge>
-                  </div>
-                  <div className="hx-win-badges">
-                    <Badge tone="success" dot>
-                      7d streak
-                    </Badge>
-                  </div>
-                </div>
-
-                <WordCardInner s={s} />
-
-                <div className="hx-filler-list" aria-hidden>
-                  {QUEUE_FILLERS.map((q, idx) => (
-                    <Row
-                      key={idx}
-                      pad={8}
-                      lead={<Bar w={26} h={26} r={7} tone={2} />}
-                      title={<Bar w={q.w} h={7} tone={3} />}
-                      subtitle={<Bar w={q.sub} h={5} tone={1} />}
-                      meta={<Bar w={q.badge} h={14} r={7} tone={2} />}
-                    />
-                  ))}
+                <div className="hx-discover-canvas">
+                  <DailyWordInner s={s} />
+                  <PracticeStrip />
                 </div>
 
                 <div className="hx-toast-anchor">
@@ -218,7 +260,7 @@ export function HeroStage() {
               </Window>
 
               <Phone
-                width={208}
+                width={204}
                 frame="android"
                 dark
                 wallpaper={REMINDER_WALLPAPER}
@@ -234,7 +276,7 @@ export function HeroStage() {
                   <div className="hx-notif-wrap" data-show={s.notified || undefined}>
                     <Notification
                       icon={<img src="/logo-mark.png" alt="" className="hx-notif-img" />}
-                      title="New word is waiting: sueño"
+                      title="New word waiting: sueño"
                       body="Discover “Vivir Mi Vida” in 1 min"
                       time="now"
                     />
@@ -244,24 +286,16 @@ export function HeroStage() {
             </>
           ) : (
             <Phone
-              width={318}
+              width={326}
               frame="android"
               dark={theme === 'dark'}
               className="hx-compact-phone"
               time="19:00"
             >
               <div className="hx-compact-body">
-                <div className="hx-win-top" style={{ padding: '4px 4px 8px' }}>
-                  <div className="hx-win-brand">
-                    <img src="/logo-mark.png" alt="Harmonix" className="hx-win-logo" />
-                    <Badge tone="neutral">ES → EN</Badge>
-                  </div>
-                  <Badge tone="success" dot>
-                    7d streak
-                  </Badge>
-                </div>
-                <WordCardInner s={s} />
-                <div className="hx-toast-anchor" style={{ bottom: 18 }}>
+                <DailyWordInner s={s} compact />
+                <PracticeStrip compact />
+                <div className="hx-toast-anchor" style={{ bottom: 16 }}>
                   <Toast show={s.saved} icon={<Icon name="check" filled size={14} />}>
                     Saved to playlist
                   </Toast>

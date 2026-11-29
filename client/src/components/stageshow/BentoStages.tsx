@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Flame, Music2, Search, Share2, Smartphone, Watch, Globe } from 'lucide-react';
 import {
   Badge,
   Bar,
@@ -135,7 +136,7 @@ function ReviewTile({ theme }: { theme: 'light' | 'dark' }) {
 /* ---------------- Tile 2: Six Languages Stat ---------------- */
 
 function LanguagesTile() {
-  const [ref, setSeen] = useState(false);
+  const [seen, setSeen] = useState(false);
   const elRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -163,9 +164,9 @@ function LanguagesTile() {
         <div className="hx-stat-stage">
           <div>
             <div className="hx-stat-big">
-              <Count value={ref ? 6 : 1} />
+              <Count value={seen ? 6 : 1} />
             </div>
-            <div className="hx-stat-sub">Verified languages</div>
+            <div className="hx-stat-sub">Localized &amp; lyric languages</div>
           </div>
 
           <div className="hx-lang-pills">
@@ -179,16 +180,95 @@ function LanguagesTile() {
       </div>
 
       <div className="hx-tile-copy">
-        <h3 className="hx-tile-title">Six languages, real lyric lines</h3>
+        <h3 className="hx-tile-title">Six languages, localized UI</h3>
         <p className="hx-tile-desc">
-          Spanish, French, German, Italian, Portuguese, and English—matched against synced lyrics before you ever see them.
+          Spanish, French, German, Italian, Portuguese, and English—matched against synced lyrics with auto-detected app language.
         </p>
       </div>
     </article>
   );
 }
 
-/* ---------------- Tile 3: Native Pronunciation ---------------- */
+/* ---------------- Tile 3: Search Any Song ---------------- */
+
+interface SearchState {
+  picked: boolean;
+}
+
+async function runSearchScript(a: Act<SearchState>) {
+  await a.wait(650);
+  await a.click('search-result');
+  await a.set({ picked: true });
+  await a.wait(2600);
+  await a.set({ picked: false });
+  await a.wait(750);
+}
+
+function SongSearchTile({ theme }: { theme: 'light' | 'dark' }) {
+  const [pictureRef, width] = usePictureWidth();
+
+  return (
+    <article className="hx-tile">
+      <div ref={pictureRef} className="hx-tile-picture look-harmonix">
+        <Stage<SearchState>
+          width={Math.max(width, 280)}
+          height={224}
+          theme={theme}
+          initial={{ picked: false }}
+          poster={{ picked: true }}
+          script={runSearchScript}
+          play="loop"
+          cursor={{ at: { x: 210, y: 120 }, style: 'circle', ripple: true, idle: 2600 }}
+        >
+          {(s) => (
+            <div className="hx-search-stage">
+              <div className="hx-search-box">
+                <div className="hx-search-pill">
+                  <Search size={12} strokeWidth={2.4} aria-hidden />
+                  <span>Vivir Mi Vida</span>
+                </div>
+
+                <div
+                  className="hx-search-row"
+                  data-target="search-result"
+                  data-picked={s.picked || undefined}
+                >
+                  <div className="hx-search-row-left">
+                    <div className="hx-search-art">
+                      <Music2 size={12} strokeWidth={2.2} aria-hidden />
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="hx-search-title">Vivir Mi Vida</div>
+                      <div className="hx-search-artist">Marc Anthony</div>
+                    </div>
+                  </div>
+                  <span className="hx-search-cta">{s.picked ? 'READY' : 'LEARN WORD'}</span>
+                </div>
+
+                <div className="hx-search-extracted" data-show={s.picked || undefined}>
+                  <span className="hx-search-word">sue&ntilde;o</span>
+                  <span className="hx-search-gloss">&middot; dream</span>
+                  <Badge tone="success" icon={<Icon name="check" filled size={11} />}>
+                    Card ready
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          )}
+        </Stage>
+      </div>
+
+      <div className="hx-tile-copy">
+        <h3 className="hx-tile-title">Search any song you love</h3>
+        <p className="hx-tile-desc">
+          Search tracks on demand and turn a verified lyric line into a new Word of the Day card anytime.
+        </p>
+      </div>
+    </article>
+  );
+}
+
+/* ---------------- Tile 4: Native Pronunciation ---------------- */
 
 interface PronounceState {
   speaking: boolean;
@@ -228,10 +308,10 @@ function PronounceTile({ theme }: { theme: 'light' | 'dark' }) {
                 <div>
                   <p className="hx-eyebrow">Studio pronunciation</p>
                   <div className="hx-review-word" style={{ fontSize: 28 }}>
-                    sueño
+                    sue&ntilde;o
                   </div>
                 </div>
-                <Badge tone="neutral">/ˈswe.ɲo/</Badge>
+                <Badge tone="neutral">/&#712;swe.&#626;o/</Badge>
               </div>
 
               <div className="hx-wave-bars" data-active={s.speaking || undefined} aria-hidden>
@@ -263,14 +343,85 @@ function PronounceTile({ theme }: { theme: 'light' | 'dark' }) {
       <div className="hx-tile-copy">
         <h3 className="hx-tile-title">Isolated voice, then the track</h3>
         <p className="hx-tile-desc">
-          Hear clean pronunciation from Kokoro &amp; Pocket-TTS first, then play the 30-second song clip right around the lyric.
+          Hear studio Kokoro &amp; Pocket-TTS pronunciation (plus selectable voice gender), then play the 30-second song clip.
         </p>
       </div>
     </article>
   );
 }
 
-/* ---------------- Tile 4: Smart Daily Reminder ---------------- */
+/* ---------------- Tile 5: Shareable Word Postcards ---------------- */
+
+interface PostcardState {
+  shared: boolean;
+}
+
+async function runPostcardScript(a: Act<PostcardState>) {
+  await a.wait(650);
+  await a.click('postcard-share');
+  await a.set({ shared: true });
+  await a.wait(2500);
+  await a.set({ shared: false });
+  await a.wait(750);
+}
+
+function PostcardTile({ theme }: { theme: 'light' | 'dark' }) {
+  const [pictureRef, width] = usePictureWidth();
+
+  return (
+    <article className="hx-tile">
+      <div ref={pictureRef} className="hx-tile-picture look-harmonix">
+        <Stage<PostcardState>
+          width={Math.max(width, 280)}
+          height={224}
+          theme={theme}
+          initial={{ shared: false }}
+          poster={{ shared: true }}
+          script={runPostcardScript}
+          play="loop"
+          cursor={{ at: { x: 200, y: 170 }, style: 'circle', ripple: true, idle: 2600 }}
+        >
+          {(s) => (
+            <div className="hx-postcard-wrap">
+              <div className="hx-postcard" data-shared={s.shared || undefined}>
+                <div className="hx-postcard-top">
+                  <img src="/logo-mark.png" alt="Harmonix" className="hx-postcard-logo" />
+                  <span className="hx-postcard-tag">WORD POSTCARD</span>
+                </div>
+                <div className="hx-postcard-word">culpa</div>
+                <div className="hx-postcard-meaning">blame, fault &middot; NOUN</div>
+                <p className="hx-postcard-quote">&ldquo;&hellip;&eacute;chame la culpa&rdquo;</p>
+              </div>
+
+              <div className="hx-postcard-foot">
+                <Button
+                  data-target="postcard-share"
+                  variant="secondary"
+                  size="small"
+                  icon={<Share2 size={11} strokeWidth={2.2} aria-hidden />}
+                >
+                  {s.shared ? 'Shared PNG' : 'Share card'}
+                </Button>
+                <Badge tone={s.shared ? 'success' : 'neutral'} icon={s.shared ? <Icon name="check" filled size={11} /> : undefined}>
+                  {s.shared ? 'Postcard PNG ready' : 'PNG + Link'}
+                </Badge>
+              </div>
+            </div>
+          )}
+        </Stage>
+      </div>
+
+      <div className="hx-tile-copy">
+        <h3 className="hx-tile-title">Shareable word postcards</h3>
+        <p className="hx-tile-desc">
+          Turn any daily word into a formatted postcard PNG with its lyric attribution and public share link.
+        </p>
+      </div>
+    </article>
+  );
+}
+
+/* ---------------- Tile 6: Smart Daily Reminder ---------------- */
 
 function ReminderTile({ theme }: { theme: 'light' | 'dark' }) {
   const [pictureRef, width] = usePictureWidth();
@@ -316,7 +467,7 @@ function ReminderTile({ theme }: { theme: 'light' | 'dark' }) {
   );
 }
 
-/* ---------------- Tile 5: Library & Spotify Sync Diagram ---------------- */
+/* ---------------- Tile 7: Library & Spotify Sync Diagram ---------------- */
 
 const SYNC_SONGS = [
   'Échame La Culpa',
@@ -388,7 +539,96 @@ function LibrarySyncTile({ theme }: { theme: 'light' | 'dark' }) {
       <div className="hx-tile-copy">
         <h3 className="hx-tile-title">Library &amp; optional Spotify export</h3>
         <p className="hx-tile-desc">
-          Save songs into Harmonix playlists, jump straight to recent words, and export straight to your Spotify account.
+          Save songs into Harmonix playlists, revisit recent words on your shelf, and export straight to Spotify.
+        </p>
+      </div>
+    </article>
+  );
+}
+
+/* ---------------- Tile 8: Style, CEFR Level & Devices ---------------- */
+
+interface StyleState {
+  rockSelected: boolean;
+}
+
+async function runStyleScript(a: Act<StyleState>) {
+  await a.wait(700);
+  await a.click('style-rock');
+  await a.set({ rockSelected: true });
+  await a.wait(2500);
+  await a.set({ rockSelected: false });
+  await a.wait(700);
+}
+
+function PlatformsStyleTile({ theme }: { theme: 'light' | 'dark' }) {
+  const [pictureRef, width] = usePictureWidth();
+
+  return (
+    <article className="hx-tile hx-tile--tablet-wide">
+      <div ref={pictureRef} className="hx-tile-picture look-harmonix">
+        <Stage<StyleState>
+          width={Math.max(width, 280)}
+          height={224}
+          theme={theme}
+          initial={{ rockSelected: false }}
+          poster={{ rockSelected: true }}
+          script={runStyleScript}
+          play="loop"
+          cursor={{ at: { x: 180, y: 120 }, style: 'circle', ripple: true, idle: 2600 }}
+        >
+          {(s) => (
+            <div className="hx-style-card">
+              <div className="hx-style-top">
+                <span className="hx-eyebrow">Style &amp; CEFR Level</span>
+                <span className="hx-style-streak">
+                  <Flame size={11} strokeWidth={2.2} aria-hidden />
+                  <span>9d &middot; 8/10</span>
+                </span>
+              </div>
+
+              <div className="hx-style-chips">
+                <span className="hx-chip-item" data-active={!s.rockSelected || undefined}>Pop</span>
+                <span
+                  className="hx-chip-item"
+                  data-target="style-rock"
+                  data-active={s.rockSelected || undefined}
+                >
+                  Rock
+                </span>
+                <span className="hx-chip-item">Hip-Hop</span>
+                <span className="hx-chip-item">Reggaeton</span>
+              </div>
+
+              <div className="hx-level-row">
+                <span className="hx-level-pill">Easy</span>
+                <span className="hx-level-pill" data-active="true">Medium</span>
+                <span className="hx-level-pill">Hard</span>
+              </div>
+
+              <div className="hx-device-row">
+                <span className="hx-device-badge">
+                  <Globe size={11} strokeWidth={2.2} aria-hidden />
+                  <span>Web</span>
+                </span>
+                <span className="hx-device-badge">
+                  <Smartphone size={11} strokeWidth={2.2} aria-hidden />
+                  <span>Android Offline</span>
+                </span>
+                <span className="hx-device-badge">
+                  <Watch size={11} strokeWidth={2.2} aria-hidden />
+                  <span>Wear OS</span>
+                </span>
+              </div>
+            </div>
+          )}
+        </Stage>
+      </div>
+
+      <div className="hx-tile-copy">
+        <h3 className="hx-tile-title">Your style, level &amp; devices</h3>
+        <p className="hx-tile-desc">
+          Filter by music style and CEFR difficulty with streaks, achievements, offline Android last-word cache, and Wear OS.
         </p>
       </div>
     </article>
@@ -402,9 +642,12 @@ export function BentoStages() {
     <div className="hx-bento-grid">
       <ReviewTile theme={theme} />
       <LanguagesTile />
+      <SongSearchTile theme={theme} />
       <PronounceTile theme={theme} />
+      <PostcardTile theme={theme} />
       <ReminderTile theme={theme} />
       <LibrarySyncTile theme={theme} />
+      <PlatformsStyleTile theme={theme} />
     </div>
   );
 }

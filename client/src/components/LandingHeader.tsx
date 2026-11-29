@@ -18,8 +18,8 @@ export function LandingHeader() {
           <a href="#how-it-works" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">
             How It Works
           </a>
-          <a href="#testimonials" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">
-            Stories
+          <a href="#accuracy" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">
+            Why Harmonix
           </a>
           <a href="#about" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">
             FAQ
