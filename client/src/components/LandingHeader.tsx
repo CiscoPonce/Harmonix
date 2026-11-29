@@ -9,7 +9,13 @@ export function LandingHeader() {
         className="mx-auto flex min-h-16 w-full max-w-7xl flex-row flex-nowrap items-center justify-between gap-3 px-4 py-2 sm:min-h-[76px] sm:px-6"
         style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top, 0px))' }}
       >
-        <HarmonixWordmark href="/" markOnly size="lg" linkClassName="min-w-0 shrink" />
+        <Link
+          href="/"
+          className="font-display text-[1.15rem] font-semibold tracking-tight text-[#0B4D2E] dark:text-[#3DCF7A] sm:hidden"
+        >
+          Harmonix
+        </Link>
+        <HarmonixWordmark href="/" markOnly size="lg" linkClassName="hidden min-w-0 shrink sm:inline-flex" />
 
         <nav className="hidden flex-row flex-nowrap items-center gap-8 lg:flex">
           <a href="#features" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">

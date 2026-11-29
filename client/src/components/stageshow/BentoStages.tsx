@@ -83,7 +83,9 @@ function ReviewTile({ theme }: { theme: 'light' | 'dark' }) {
                 </div>
                 <div className="hx-review-score">
                   <span>
-                    <Count value={s.score} /> / 5
+                    <Count value={s.score} />
+                    <span aria-hidden="true">/</span>
+                    <span>5</span>
                   </span>
                   {s.picked ? (
                     <Badge tone="success" icon={<Icon name="check" filled size={12} />}>

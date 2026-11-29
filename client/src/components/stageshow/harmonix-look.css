@@ -686,6 +686,11 @@
   gap: 12px;
 }
 
+.hx-review-head > :first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .hx-review-word {
   font-family: var(--font-fraunces), ui-serif, Georgia, serif;
   font-size: 24px;
@@ -696,11 +701,20 @@
 .hx-review-score {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 8px;
   font-size: 12px;
   font-weight: 700;
   color: var(--ss-text-2);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hx-review-score > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  white-space: nowrap;
 }
 
 .hx-review-choices {
@@ -721,7 +735,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  min-width: 0;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.hx-choice-btn > span:first-child {
+  min-width: 0;
+  line-height: 1.25;
 }
 
 .hx-choice-btn[data-picked="true"] {
