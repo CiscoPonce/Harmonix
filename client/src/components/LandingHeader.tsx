@@ -12,17 +12,17 @@ export function LandingHeader() {
         <HarmonixWordmark href="/" markOnly linkClassName="min-w-0 shrink" />
 
         <nav className="hidden flex-row flex-nowrap items-center gap-8 lg:flex">
-          <a href="#features" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
+          <a href="#features" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">
             Features
           </a>
-          <a href="#how-it-works" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
+          <a href="#how-it-works" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">
             How It Works
           </a>
-          <a href="#testimonials" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
-            Testimonials
+          <a href="#testimonials" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">
+            Stories
           </a>
-          <a href="#about" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
-            About
+          <a href="#about" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">
+            FAQ
           </a>
         </nav>
 
@@ -30,9 +30,15 @@ export function LandingHeader() {
           <ThemeToggle />
           <Link
             href="/login"
-            className="rounded-full border border-zinc-900 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-zinc-900 transition-all hover:bg-zinc-900 hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-black sm:px-5 sm:text-xs"
+            className="rounded-full border border-zinc-300 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-zinc-900 transition-all hover:border-zinc-900 hover:bg-zinc-900 hover:text-white dark:border-zinc-700 dark:text-white dark:hover:border-white dark:hover:bg-white dark:hover:text-black sm:px-5 sm:text-xs"
           >
             Sign In
+          </Link>
+          <Link
+            href="/register"
+            className="hidden rounded-full bg-[#0B4D2E] px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90 dark:bg-[#3DCF7A] dark:text-[#071A10] sm:inline-flex sm:px-5 sm:text-xs"
+          >
+            Get Started
           </Link>
         </div>
       </div>

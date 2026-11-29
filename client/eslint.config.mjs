@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored upstream Stageshow kit (MIT, benjitaylor/skills)
+    "src/components/stageshow/kit/**",
   ]),
 ]);
 
