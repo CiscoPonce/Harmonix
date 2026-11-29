@@ -9,14 +9,14 @@ export function LandingHero() {
     <section className="landing-hero">
       <div className="landing-hero-inner">
         <div className="landing-hero-content">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-6 flex flex-wrap items-center gap-4">
             <Image
               src="/logo-mark.png"
               alt="Harmonix"
-              width={44}
-              height={44}
+              width={80}
+              height={80}
               priority
-              className="h-11 w-11 rounded-xl border border-zinc-200/80 object-cover shadow-sm dark:border-zinc-800"
+              className="h-16 w-16 rounded-2xl border border-zinc-200/80 object-cover shadow-sm dark:border-zinc-800 sm:h-20 sm:w-20"
             />
             <span className="inline-flex items-center gap-2 rounded-full border border-[#0B4D2E]/20 bg-[#E8F5EE] px-3.5 py-1 text-xs font-bold tracking-wide text-[#0B4D2E] dark:border-[#3DCF7A]/25 dark:bg-[#3DCF7A]/10 dark:text-[#8EE7B0]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0B4D2E] dark:bg-[#3DCF7A]" />

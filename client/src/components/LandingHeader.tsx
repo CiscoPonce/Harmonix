@@ -6,10 +6,10 @@ export function LandingHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-zinc-200 bg-white/90 backdrop-blur-md dark:border-zinc-900 dark:bg-black/90">
       <div
-        className="mx-auto flex h-14 w-full max-w-7xl flex-row flex-nowrap items-center justify-between gap-3 px-4 sm:px-6"
-        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
+        className="mx-auto flex min-h-16 w-full max-w-7xl flex-row flex-nowrap items-center justify-between gap-3 px-4 py-2 sm:min-h-[76px] sm:px-6"
+        style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top, 0px))' }}
       >
-        <HarmonixWordmark href="/" markOnly linkClassName="min-w-0 shrink" />
+        <HarmonixWordmark href="/" markOnly size="lg" linkClassName="min-w-0 shrink" />
 
         <nav className="hidden flex-row flex-nowrap items-center gap-8 lg:flex">
           <a href="#features" className="text-sm font-bold uppercase tracking-widest text-zinc-600 transition-colors hover:text-[#0B4D2E] dark:text-zinc-400 dark:hover:text-[#3DCF7A]">
