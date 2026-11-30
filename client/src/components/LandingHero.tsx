@@ -4,6 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { HeroStage } from './stageshow/HeroStage';
 
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=uk.co.peeporunclub.harmonix';
+
 export function LandingHero() {
   return (
     <section className="landing-hero">
@@ -42,6 +44,21 @@ export function LandingHero() {
               See How It Works
             </a>
           </div>
+
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex"
+          >
+            <Image
+              src="/google-play-badge.png"
+              alt="Get it on Google Play"
+              width={646}
+              height={250}
+              className="h-20 w-auto sm:h-24"
+            />
+          </a>
 
           <p className="mt-7 text-xs font-semibold tracking-wide text-zinc-500 dark:text-zinc-400">
             Spanish · French · German · Italian · Portuguese · English

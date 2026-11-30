@@ -18,7 +18,7 @@
   <a href="./CHANGELOG.md">Changelog</a>
 </p>
 
-Harmonix picks a word from a real lyric line, checks it against the recording, and plays a 30-second preview. The website is live. The Android app is in Google Play closed testing. Twelve testers have opted in. A public listing follows once those 12 have stayed opted in for 14 days.
+Harmonix picks a word from a real lyric line, checks it against the recording, and plays a 30-second preview. The website is live. The Android app is on Google Play: https://play.google.com/store/apps/details?id=uk.co.peeporunclub.harmonix
 
 The Word screen is home: a word of the day, practice, and song search. Library holds Harmonix and Spotify playlists. On Android, the last word stays readable offline.
 
@@ -115,7 +115,7 @@ cd mobile && flutter analyze --fatal-infos && flutter test
 
 ## Releases
 
-The website has no store version. It ships from `main`. Google Play closed testing is 1.0.25 (version code 28). Twelve testers have opted in as of 16 November 2026. A public listing still needs those 12 to stay opted in for 14 days.
+The website has no store version. It ships from `main`. Google Play production is 1.0.25 (version code 28), published 30 November 2026.
 
 <!-- x-release-please-start-version -->
 **Platform release:** 0.0.8
@@ -123,7 +123,7 @@ The website has no store version. It ships from `main`. Google Play closed testi
 
 | Track | Version | Where |
 |-------|---------|--------|
-| Android on Play | 1.0.25 (version code 28) | Closed testing, uploaded 22 November 2026. 12 testers opted in as of 16 November 2026; 14-day run in progress |
+| Android on Play | 1.0.25 (version code 28) | Production, published 30 November 2026. https://play.google.com/store/apps/details?id=uk.co.peeporunclub.harmonix |
 | Android in this repo | 1.0.25 (version code 28) | `mobile/pubspec.yaml`. Bump this for every Play upload |
 | Platform changelog | The platform release line above | `CHANGELOG.md` and [GitHub Releases](https://github.com/CiscoPonce/Harmonix/releases) |
 

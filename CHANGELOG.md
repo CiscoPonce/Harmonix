@@ -8,6 +8,7 @@ All notable changes to Harmonix are documented here. Releases are managed by
 
 ### Landing
 - On a phone, the header shows the name Harmonix and the round mark stays in the hero. The review score stays on one line.
+- The hero links to Harmonix on Google Play.
 
 ### Copy
 - Interface translations no longer say the wrong thing: the French “no more songs” line said more songs were found, the home-language chip said “home page”, and a few labels used the wrong grammar or called the app language a mother tongue.

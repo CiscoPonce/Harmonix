@@ -1,11 +1,10 @@
 # Play Console listing pack — Harmonix
 
 Copy these fields into [Google Play Console](https://play.google.com/console).
-Do **not** submit Production until Internal testing works on a real phone.
+Production is published. Use this pack when the listing copy needs an update.
 
 **Application ID:** `uk.co.peeporunclub.harmonix`  
-**On Play closed testing:** `1.0.25` (version code `28`)  
-**Testers opted in:** 12, as of 16 November 2026. Play still requires those 12 to stay opted in for 14 days before production access.  
+**On Google Play:** `1.0.25` (version code `28`), published 30 November 2026. https://play.google.com/store/apps/details?id=uk.co.peeporunclub.harmonix  
 **Default language:** English (UK)  
 **Type:** App · **Price:** Free  
 **Contact / support:** `hello@peeporunclub.co.uk`  

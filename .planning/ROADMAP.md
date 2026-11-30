@@ -1,6 +1,6 @@
 # Harmonix Roadmap
 
-**Last reconciled:** 2026-11-08 — phases 1–19 complete (`19-01` through `19-04`). Public Play listing: 12 testers have opted in. The 14-day closed-test run is still open.  
+**Last reconciled:** 2026-11-30 — phases 1–19 complete (`19-01` through `19-04`). Google Play production is Android 1.0.25 (28).  
 **Live:** https://harmonix.peeporunclub.co.uk (Compose `api`+`web` + Coolify Traefik; host Pocket-TTS 4.0.1)
 
 ---
