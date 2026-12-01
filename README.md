@@ -118,7 +118,7 @@ cd mobile && flutter analyze --fatal-infos && flutter test
 The website has no store version. It ships from `main`. Google Play production is 1.0.25 (version code 28), published 30 November 2026.
 
 <!-- x-release-please-start-version -->
-**Platform release:** 0.0.8
+**Platform release:** 0.0.9
 <!-- x-release-please-end -->
 
 | Track | Version | Where |

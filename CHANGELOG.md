@@ -104,6 +104,21 @@ All notable changes to Harmonix are documented here. Releases are managed by
 * **tts:** host Pocket-TTS can reload by language; stop returning silent WAVs on failure
 * **mobile/web:** show real IPA or pending copy (never part-of-speech as phonetics); Android polls for polish like web
 
+## [0.0.9](https://github.com/CiscoPonce/Harmonix/compare/harmonix-v0.0.8...harmonix-v0.0.9) (2026-12-01)
+
+
+### Features
+
+* **landing:** align hero card with real Word of the Day UI and showcase all features ([8502150](https://github.com/CiscoPonce/Harmonix/commit/8502150435912ef4cb3e266f55ae3f9ab16e0b72))
+* **landing:** link the hero to Harmonix on Google Play ([1e70088](https://github.com/CiscoPonce/Harmonix/commit/1e70088ed80b73c18492605b8dd77c9056addacf))
+* **landing:** redesign landing page with stageshow interactive demos ([0901697](https://github.com/CiscoPonce/Harmonix/commit/09016979fea0101219286c76ff4d24da1323a4a6))
+
+
+### Bug Fixes
+
+* **daily-word:** name the reminder after the card that will open ([4f5b573](https://github.com/CiscoPonce/Harmonix/commit/4f5b5734aeeb0c70f06a87a48eaaf09f244eb8d3))
+* **landing:** keep the phone header and review score on one line ([6330e15](https://github.com/CiscoPonce/Harmonix/commit/6330e15984a8bb3498aa2e9a61d86cc58099ca24))
+
 ## [0.0.8](https://github.com/CiscoPonce/Harmonix/compare/harmonix-v0.0.7...harmonix-v0.0.8) (2026-11-22)
 
 
