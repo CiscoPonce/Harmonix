@@ -1093,7 +1093,10 @@ function translationLooksSuspicious(word, translation, line = null, toLang = nul
     "en", "que", "se", "su", "sus", "lo", "le", "les",
     "the", "a", "an", "of", "and", "or", "to", "in", "on", "at",
   ]);
-  if (functionGlosses.has(t) && !functionGlosses.has(w) && w.length > 3) return true;
+  if (functionGlosses.has(t) && !functionGlosses.has(w) && w.length > 3) {
+    // Comparison "than" is the conjunction "que", not an article dumped on a content word.
+    if (!(w === "than" && t === "que")) return true;
+  }
   // Software / geometry / clock first-hits that are wrong in pop lyrics.
   if (w === "home" && /^(inicio|comienzo|portada|homepage)$/.test(t)) return true;
   if ((w === "plane" || w === "planes") && /^(plano|planos)$/.test(t)) return true;

@@ -313,6 +313,8 @@ describe('AI Service', () => {
     expect(translationLooksSuspicious('magnet', 'c. iman.')).to.equal(true);
     expect(translationLooksSuspicious('signs', 'señalización vial')).to.equal(true);
     expect(translationLooksSuspicious('world', 'las')).to.equal(true);
+    expect(translationLooksSuspicious('world', 'que')).to.equal(true);
+    expect(translationLooksSuspicious('than', 'que')).to.equal(false);
     expect(translationLooksSuspicious('world', 'mundo')).to.equal(false);
     expect(commonGlossLookup('world', 'en', 'es')).to.equal('mundo');
     expect(commonGlossLookup('home', 'en', 'es')).to.equal('hogar');

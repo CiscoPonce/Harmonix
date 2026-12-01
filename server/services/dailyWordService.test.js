@@ -13,6 +13,7 @@ const {
   generateValidatedBatch,
   consumeNextDailyWord,
   pickNextQueueItem,
+  queueStatusForClient,
   queueSameSongFallback,
   getRecentArtists,
   generateNextDailyWord,
@@ -1772,6 +1773,56 @@ describe("Daily Word Service", () => {
     const picked = pickNextQueueItem(userId, null);
     expect(picked.payload.word.text).to.equal("luz");
     expect(picked.payload.word.pronunciation).to.equal("/lus/");
+  });
+
+  it("reminder names the card Next will open, not a skipped queue head", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    wordQueue.enqueuePayloads(userId, [
+      {
+        date: today,
+        language_code: "en",
+        preferred_genre: "rock",
+        word: { text: "world", translation: "que", pronunciation: "/wɝld/" },
+        lyric: { snippet: "world" },
+        song: { id: "skipped", title: "Skipped Song", artist: "Nobody", genre: "rock" },
+        audio: { preview_url: "http://x", duration_seconds: 180, preview_offset: 30 },
+      },
+      {
+        date: today,
+        language_code: "en",
+        preferred_genre: "rock",
+        word: { text: "burden", translation: "carga", pronunciation: "/ˈbɝdən/" },
+        lyric: { snippet: "burden" },
+        song: { id: "next", title: "Stinkfist", artist: "TOOL", genre: "rock" },
+        audio: { preview_url: "http://x", duration_seconds: 180, preview_offset: 30 },
+      },
+    ]);
+    const status = queueStatusForClient(userId);
+    expect(status.next_preview).to.deep.equal({
+      word: "burden",
+      song_title: "Stinkfist",
+      song_artist: "TOOL",
+    });
+    expect(wordQueue.peekNext(userId).payload.word.text).to.equal("world");
+  });
+
+  it("keeps comparison than so the reminded card can be opened", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    wordQueue.enqueuePayloads(userId, [
+      {
+        date: today,
+        language_code: "en",
+        preferred_genre: "rock",
+        word: { text: "than", translation: "que", pronunciation: "/ðæn/" },
+        lyric: { snippet: "more than" },
+        song: { id: "loved", title: "I Knew I Loved You", artist: "Savage Garden", genre: "rock" },
+        audio: { preview_url: "http://x", duration_seconds: 180, preview_offset: 30 },
+      },
+    ]);
+    const status = queueStatusForClient(userId);
+    expect(status.next_preview.word).to.equal("than");
+    expect(status.next_preview.song_title).to.equal("I Knew I Loved You");
+    expect(pickNextQueueItem(userId, null).payload.word.text).to.equal("than");
   });
 
   it("attaches cached IPA on serve without calling the models", async () => {

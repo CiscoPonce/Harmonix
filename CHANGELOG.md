@@ -6,6 +6,9 @@ All notable changes to Harmonix are documented here. Releases are managed by
 
 ## Unreleased
 
+### Daily word
+- The daily reminder names the word the next open will show. Comparison "than" stays "que", so that card is no longer skipped and left out of the library.
+
 ### Landing
 - On a phone, the header shows the name Harmonix and the round mark stays in the hero. The review score stays on one line.
 - The hero links to Harmonix on Google Play.

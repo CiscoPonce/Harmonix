@@ -3,7 +3,6 @@ const router = express.Router();
 const db = require("../db");
 const auth = require("../auth");
 const dailyWordService = require("../services/dailyWordService");
-const wordQueue = require("../services/wordQueueService");
 const { dailyWordLimiter } = require("../middleware/security");
 const ttsService = require("../services/ttsService");
 const { recordEvent } = require("../services/usageEvents");
@@ -49,7 +48,7 @@ async function handleDailyWord(req, res, force) {
 
     const payload = await dailyWordService.generateDailyWord(user, { force });
     console.log(`${req.method} /api/daily-word${force ? "/new" : ""} - success in ${Date.now() - started}ms: ${payload.word.text}${payload.from_queue ? " (queue)" : ""}`);
-    res.json({ ...payload, queue: wordQueue.getQueueStatus(user.id) });
+    res.json({ ...payload, queue: dailyWordService.queueStatusForClient(user.id) });
     ttsService.preCachePronunciation(payload.word.text, user.target_language, user.voice_gender || 'female').catch(() => {});
   } catch (err) {
     console.error(`${req.method} /api/daily-word${force ? "/new" : ""} - failed in ${Date.now() - started}ms:`, err.code || err.message);
@@ -58,7 +57,7 @@ async function handleDailyWord(req, res, force) {
       error: "daily_word_unavailable",
       reason,
       retryAfterSec: err.retryAfterSec || null,
-      queue: wordQueue.getQueueStatus(req.user.id),
+      queue: dailyWordService.queueStatusForClient(req.user.id),
     });
   }
 }
@@ -78,7 +77,7 @@ router.get("/recent", (req, res) => {
 });
 
 router.get("/queue-status", (req, res) => {
-  res.json(wordQueue.getQueueStatus(req.user.id));
+  res.json(dailyWordService.queueStatusForClient(req.user.id));
 });
 
 router.post("/next", dailyWordLimiter, async (req, res) => {
@@ -91,7 +90,7 @@ router.post("/next", dailyWordLimiter, async (req, res) => {
     const payload = await dailyWordService.generateNextDailyWord(user);
 
     console.log(`POST /api/daily-word/next - success in ${Date.now() - started}ms: ${payload.word.text}${payload.from_queue ? " (queue)" : ""}`);
-    res.json({ ...payload, queue: wordQueue.getQueueStatus(user.id) });
+    res.json({ ...payload, queue: dailyWordService.queueStatusForClient(user.id) });
     ttsService.preCachePronunciation(payload.word.text, user.target_language, user.voice_gender || 'female').catch(() => {});
   } catch (err) {
     console.error(`POST /api/daily-word/next - failed in ${Date.now() - started}ms:`, err.code || err.message);
@@ -100,7 +99,7 @@ router.post("/next", dailyWordLimiter, async (req, res) => {
       error: "daily_word_unavailable",
       reason,
       retryAfterSec: err.retryAfterSec || null,
-      queue: wordQueue.getQueueStatus(req.user.id),
+      queue: dailyWordService.queueStatusForClient(req.user.id),
     });
   }
 });
@@ -115,7 +114,7 @@ router.post("/from-track", dailyWordLimiter, async (req, res) => {
     if (!user) return res.sendStatus(404);
     const payload = await dailyWordService.generateDailyWordFromTrack(user, trackId);
     console.log(`POST /api/daily-word/from-track - success in ${Date.now() - started}ms: ${payload.word.text}`);
-    res.json({ ...payload, queue: wordQueue.getQueueStatus(user.id), from_search: true });
+    res.json({ ...payload, queue: dailyWordService.queueStatusForClient(user.id), from_search: true });
     ttsService.preCachePronunciation(payload.word.text, user.target_language, user.voice_gender || 'female').catch(() => {});
   } catch (err) {
     console.error(`POST /api/daily-word/from-track - failed in ${Date.now() - started}ms:`, err.code || err.message);
@@ -125,7 +124,7 @@ router.post("/from-track", dailyWordLimiter, async (req, res) => {
       reason,
       detected_language: err.detectedLanguage || null,
       target_language: user?.target_language || null,
-      queue: wordQueue.getQueueStatus(req.user.id),
+      queue: dailyWordService.queueStatusForClient(req.user.id),
     });
   }
 });

@@ -1821,6 +1821,33 @@ function pickNextQueueItem(userId, lastSongId) {
   return unused.find((item) => cardPresentationReady(item.payload?.word)) || unused[0];
 }
 
+function previewFromQueuePayload(payload) {
+  if (!payload?.word?.text) return null;
+  const rawArtist = payload.song?.artist;
+  const artistName =
+    typeof rawArtist === "object" && rawArtist !== null
+      ? rawArtist.name || null
+      : rawArtist || null;
+  return {
+    word: String(payload.word.text).trim(),
+    song_title: payload.song?.title ? String(payload.song.title).trim() : null,
+    song_artist: artistName ? String(artistName).trim() : null,
+  };
+}
+
+/**
+ * Same card Next will open. The oldest queue row can be a gloss the card
+ * skips; advertising that row makes the reminder name a word that is never saved.
+ */
+function queueStatusForClient(userId) {
+  const status = wordQueue.getQueueStatus(userId);
+  const last = getLastDeliveredPayload(userId);
+  const lastSongId = last?.song?.id != null ? String(last.song.id) : null;
+  const item = pickNextQueueItem(userId, lastSongId);
+  status.next_preview = previewFromQueuePayload(item?.payload);
+  return status;
+}
+
 async function consumeNextDailyWord(user, fetchImpl = fetch) {
   const langCode = normalizeLangCode(user.target_language || "es");
   const userGenre = user.genre || "pop";
@@ -2808,6 +2835,7 @@ module.exports = {
   queueExtraWordsFromValidatedSong,
   queueSameSongFallback,
   pickNextQueueItem,
+  queueStatusForClient,
   getRecentArtists,
   hydratePayloadAudio,
   enrichPayloadWordMeta,
