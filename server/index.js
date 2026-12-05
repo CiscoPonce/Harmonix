@@ -401,9 +401,18 @@ app.use('/', createProxyMiddleware({
   target: frontendTarget,
   changeOrigin: true,
   ws: true,
+  on: {
+    error(err, _req, res) {
+      console.error('Frontend proxy error:', err?.message || err);
+      if (res && typeof res.headersSent === 'boolean' && !res.headersSent && typeof res.writeHead === 'function') {
+        res.writeHead(502, { 'Content-Type': 'text/plain' });
+        res.end('Frontend temporarily unavailable');
+      }
+    },
+  },
 }));
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT} (frontend proxy → ${frontendTarget})`);
   if (process.env.NODE_ENV !== 'test') {
     try {
@@ -460,3 +469,25 @@ app.listen(PORT, () => {
     }
   }
 });
+
+if (process.env.NODE_ENV !== 'test') {
+  let shuttingDown = false;
+  const shutdown = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`Received ${signal}, shutting down cleanly...`);
+    const forceTimer = setTimeout(() => {
+      try { db.close(); } catch {}
+      process.exit(0);
+    }, 10000);
+    if (typeof forceTimer.unref === 'function') forceTimer.unref();
+
+    server.close(() => {
+      clearTimeout(forceTimer);
+      try { db.close(); } catch {}
+      process.exit(0);
+    });
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
