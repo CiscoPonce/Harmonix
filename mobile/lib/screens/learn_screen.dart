@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/learning_prefs.dart';
 import '../services/api_client.dart';
+import '../services/card_sync.dart';
 import '../services/offline_word_cache.dart';
 import '../spotify/spotify_open.dart';
 import '../state/auth_state.dart';
@@ -34,7 +35,7 @@ class LearnScreen extends StatefulWidget {
   State<LearnScreen> createState() => _LearnScreenState();
 }
 
-class _LearnScreenState extends State<LearnScreen> {
+class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
   final _previewPlayer = ja.AudioPlayer();
   final _pronouncePlayer = ja.AudioPlayer();
   final _tts = FlutterTts();
@@ -48,6 +49,7 @@ class _LearnScreenState extends State<LearnScreen> {
   List<dynamic> _searchResults = [];
   bool _loading = true;
   bool _nexting = false;
+  bool _catchingUp = false;
   bool _speaking = false;
   bool _playingPreview = false;
   bool _searching = false;
@@ -61,17 +63,22 @@ class _LearnScreenState extends State<LearnScreen> {
   HomeNavigationController? _nav;
   Timer? _hearStopTimer;
   Timer? _metaPollTimer;
+  Timer? _cardSyncTimer;
   int _metaPollAttempt = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _previewPlayer.playerStateStream.listen((state) {
       if (!mounted) return;
       final playing = state.playing && state.processingState != ja.ProcessingState.completed;
       if (playing != _playingPreview) {
         setState(() => _playingPreview = playing);
       }
+    });
+    _cardSyncTimer = Timer.periodic(cardRefreshInterval, (_) {
+      if (mounted) _load(next: false, quiet: true);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -85,6 +92,13 @@ class _LearnScreenState extends State<LearnScreen> {
       } catch (_) {}
       _load();
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _load(next: false, quiet: true);
+    }
   }
 
   void _onNavChanged() {
@@ -116,8 +130,10 @@ class _LearnScreenState extends State<LearnScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _hearStopTimer?.cancel();
     _metaPollTimer?.cancel();
+    _cardSyncTimer?.cancel();
     _auth?.removeListener(_onAuthChanged);
     _nav?.removeListener(_onNavChanged);
     _searchQuery.dispose();
@@ -127,18 +143,23 @@ class _LearnScreenState extends State<LearnScreen> {
     super.dispose();
   }
 
-  Future<void> _load({bool next = false, bool retriedStale = false}) async {
+  Future<void> _load({bool next = false, bool retriedStale = false, bool quiet = false}) async {
+    if (quiet && (_loading || _nexting || _catchingUp)) return;
     final api = context.read<ApiClient>();
-    setState(() {
-      if (next) {
-        _nexting = true;
-      } else {
-        _loading = true;
-      }
-      _error = null;
-    });
+    if (quiet) {
+      _catchingUp = true;
+    } else {
+      setState(() {
+        if (next) {
+          _nexting = true;
+        } else {
+          _loading = true;
+        }
+        _error = null;
+      });
+    }
     OfflineWordCache? wordCache;
-    if (!next) {
+    if (!next && !quiet) {
       try {
         wordCache = await OfflineWordCache.open();
         final cached = wordCache.loadLastDailyWord();
@@ -147,7 +168,6 @@ class _LearnScreenState extends State<LearnScreen> {
             _word = cached;
             _loading = false;
           });
-          await _syncReminder(cached);
         }
       } catch (_) {
         /* Cache is optional — still load from the network. */
@@ -166,6 +186,17 @@ class _LearnScreenState extends State<LearnScreen> {
       final payloadQueue = payload['queue'] is Map<String, dynamic>
           ? payload['queue'] as Map<String, dynamic>
           : null;
+      final bool cardChanged = next || _word == null || !sameCard(_word, payload);
+      if (quiet && !cardChanged) {
+        if (payloadQueue != null || _offlineWord) {
+          setState(() {
+            if (payloadQueue != null) _queue = payloadQueue;
+            _offlineWord = false;
+          });
+        }
+        return;
+      }
+
       setState(() {
         _word = payload;
         if (payloadQueue != null) _queue = payloadQueue;
@@ -220,7 +251,11 @@ class _LearnScreenState extends State<LearnScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.reason == 'stale_preferences' && !retriedStale) {
-        await _load(next: next, retriedStale: true);
+        await _load(next: next, retriedStale: true, quiet: quiet);
+        return;
+      }
+      if (quiet) {
+        // Keep the current card undisturbed on failed quiet catch-up.
         return;
       }
       setState(() {
@@ -238,6 +273,9 @@ class _LearnScreenState extends State<LearnScreen> {
       });
     } catch (e) {
       if (!mounted) return;
+      if (quiet) {
+        return;
+      }
       if (_word != null && looksLikeOfflineError(e)) {
         setState(() {
           _offlineWord = true;
@@ -249,7 +287,8 @@ class _LearnScreenState extends State<LearnScreen> {
         setState(() => _error = e.toString());
       }
     } finally {
-      if (mounted) {
+      _catchingUp = false;
+      if (mounted && !quiet) {
         setState(() {
           _loading = false;
           _nexting = false;

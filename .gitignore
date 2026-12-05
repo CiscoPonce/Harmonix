@@ -73,8 +73,13 @@ gsd-core/
 # Local SSH/ops notes (not part of the product)
 where.md
 
-# Wear OS pre-alpha. Kept on this machine for sideload, not part of the GitHub repo.
-wear/
+# Wear OS build outputs & local config (keep source tracked)
+wear/.gradle/
+wear/.kotlin/
+wear/**/build/
+wear/**/*.apk
+wear/**/*.aab
+wear/local.properties
 
 # Legacy duplicate phase folders
 .planning/phases/phase-1/

@@ -6,6 +6,8 @@ const {
   findWordOccurrence,
   getCachedDailyWord,
   saveDailyWord,
+  stampCurrentCard,
+  stripResponseStamp,
   deliverPayload,
   updateOrInsertDailyWord,
   getRecentDailyWords,
@@ -83,6 +85,8 @@ describe("Daily Word Service", () => {
     db.prepare("DELETE FROM user_queue_refill WHERE user_id = ?").run(userId);
     db.exec("DELETE FROM gloss_cache");
     db.exec("DELETE FROM song_pick_rejects");
+    db.exec("DELETE FROM song_cache");
+    db.exec("DELETE FROM validated_songs");
     // Avoid stale LRC from prior runs (preview-window checks depend on timestamps).
     try {
       db.prepare("DELETE FROM song_lyrics_snapshot").run();
@@ -2150,5 +2154,81 @@ describe("Daily Word Service", () => {
     } finally {
       restore();
     }
+  });
+
+  it("card_id stamp returns the newer row id today, ignores older days, and is not stored in word_json", async () => {
+    const today = new Date().toISOString().split("T")[0];
+    saveDailyWord(userId, "2026-01-01", {
+      date: "2026-01-01",
+      language_code: "es",
+      word: { text: "sueño", translation: "dream" },
+      song: { id: "s1", title: "Old Song", artist: "Artist" },
+    });
+    saveDailyWord(userId, today, {
+      date: today,
+      language_code: "es",
+      preferred_genre: "pop",
+      word: { text: "sueño", translation: "dream" },
+      song: { id: "s2", title: "Today One", artist: "Artist", genre: "pop" },
+    });
+    saveDailyWord(userId, today, {
+      date: today,
+      language_code: "es",
+      preferred_genre: "pop",
+      word: { text: "sueño", translation: "dream" },
+      song: { id: "s3", title: "Today Two", artist: "Artist", genre: "pop" },
+    });
+
+    const rowsToday = db.prepare(
+      "SELECT id, word_json, generated_at FROM daily_words WHERE user_id = ? AND date = ? ORDER BY id ASC"
+    ).all(userId, today);
+    expect(rowsToday).to.have.lengthOf(2);
+    const newerRow = rowsToday[1];
+
+    const stamped = stampCurrentCard(
+      userId,
+      {
+        date: today,
+        language_code: "es",
+        preferred_genre: "pop",
+        word: { text: "sueño", translation: "dream" },
+        song: { id: "s3", title: "Today Two", artist: "Artist", genre: "pop" },
+      },
+      today
+    );
+    expect(stamped.card_id).to.equal(newerRow.id);
+    expect(stamped.generated_at).to.equal(newerRow.generated_at);
+
+    // Must not match an older row with the same word on a previous day.
+    saveDailyWord(userId, "2026-02-01", {
+      date: "2026-02-01",
+      language_code: "es",
+      word: { text: "luz", translation: "light" },
+      song: { id: "s4", title: "Feb Song", artist: "Artist" },
+    });
+    const noMatchToday = stampCurrentCard(
+      userId,
+      { date: today, language_code: "es", word: { text: "luz", translation: "light" } },
+      today
+    );
+    expect(noMatchToday.card_id).to.equal(undefined);
+
+    // Persist via saveDailyWord & updateOrInsertDailyWord and confirm word_json never gains card_id.
+    updateOrInsertDailyWord(userId, today, {
+      ...stamped,
+      word: { ...stamped.word, translation: "dream updated" },
+    });
+    const storedAfterUpdate = db.prepare("SELECT word_json FROM daily_words WHERE id = ?").get(newerRow.id);
+    expect(JSON.parse(storedAfterUpdate.word_json).card_id).to.equal(undefined);
+
+    // generateDailyWord GET returns card_id and a repeat GET does not insert another row.
+    const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+    const beforeGetCount = db.prepare("SELECT COUNT(*) AS n FROM daily_words WHERE user_id = ?").get(userId).n;
+    const firstGet = await generateDailyWord(user);
+    const secondGet = await generateDailyWord(user);
+    const afterGetCount = db.prepare("SELECT COUNT(*) AS n FROM daily_words WHERE user_id = ?").get(userId).n;
+    expect(firstGet.card_id).to.equal(newerRow.id);
+    expect(secondGet.card_id).to.equal(newerRow.id);
+    expect(afterGetCount).to.equal(beforeGetCount);
   });
 });

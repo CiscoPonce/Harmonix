@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { CARD_REFRESH_INTERVAL_MS, catchUpPath, nextPath, sameCard } from "@/lib/cardSync";
 import { useAuth } from "@/hooks/useAuth";
 import { pronouncePath } from "@/lib/pronounceRequest";
 import { Loader2, Pause, Play, RefreshCw, Volume2 } from "lucide-react";
 
 interface DailyWordPayload {
+  card_id?: number | string | null;
   word: {
     text: string;
     translation: string;
@@ -54,33 +56,63 @@ export function WatchDailyWord() {
   const wordUrlRef = useRef<string | null>(null);
   const { user } = useAuth();
 
-  const loadWord = useCallback(async (initial: boolean) => {
-    if (initial) {
-      setLoading(true);
-      setError(null);
-    } else {
-      setRefreshing(true);
+  const dataRef = useRef<DailyWordPayload | null>(null);
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
+
+  const loadWord = useCallback(async (initial: boolean, { quiet = false }: { quiet?: boolean } = {}) => {
+    if (!quiet) {
+      if (initial) {
+        setLoading(true);
+        setError(null);
+      } else {
+        setRefreshing(true);
+      }
     }
 
     try {
-      const endpoint = initial ? "/daily-word" : "/daily-word/next";
+      const endpoint = initial ? catchUpPath() : nextPath();
       const res = await apiFetch(endpoint, { method: initial ? "GET" : "POST" });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.reason || "Could not load word");
       }
-      setData(await res.json());
+      const nextPayload = (await res.json()) as DailyWordPayload;
+      if (quiet && dataRef.current && sameCard(dataRef.current, nextPayload)) {
+        return;
+      }
+      setData(nextPayload);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load");
+      if (!quiet) {
+        setError(err instanceof Error ? err.message : "Failed to load");
+      }
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (!quiet) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    loadWord(true);
+    void loadWord(true);
+  }, [loadWord]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const syncIfVisible = () => {
+      if (document.visibilityState === "visible") {
+        void loadWord(true, { quiet: true });
+      }
+    };
+    document.addEventListener("visibilitychange", syncIfVisible);
+    const timer = window.setInterval(syncIfVisible, CARD_REFRESH_INTERVAL_MS);
+    return () => {
+      document.removeEventListener("visibilitychange", syncIfVisible);
+      window.clearInterval(timer);
+    };
   }, [loadWord]);
 
   const stopWord = () => {

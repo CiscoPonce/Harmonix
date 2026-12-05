@@ -7,6 +7,7 @@ All notable changes to Harmonix are documented here. Releases are managed by
 ## Unreleased
 
 ### Daily word
+- The phone and the watch show the same current word for one account. Next on either device moves that word forward once.
 - The daily reminder names the word the next open will show. Comparison "than" stays "que", so that card is no longer skipped and left out of the library.
 
 ### Landing

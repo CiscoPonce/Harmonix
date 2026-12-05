@@ -1034,11 +1034,41 @@ function getCachedDailyWord(userId, date, langCode = "es", userGenre = "any") {
   }
 }
 
+function stripResponseStamp(payload) {
+  if (!payload || typeof payload !== "object") return payload;
+  const { card_id: _cardId, generated_at: _generatedAt, ...rest } = payload;
+  return rest;
+}
+
+function stampCurrentCard(userId, payload, date = payload?.date || todayDate()) {
+  if (!userId || !payload?.word?.text || !date) return payload;
+  const needle = String(payload.word.text).toLowerCase().trim();
+  if (!needle) return payload;
+  const rows = db.prepare(`
+    SELECT id, word_json, generated_at
+    FROM daily_words
+    WHERE user_id = ? AND date = ?
+    ORDER BY generated_at DESC, id DESC
+    LIMIT 50
+  `).all(userId, date);
+  for (const row of rows) {
+    try {
+      const stored = JSON.parse(row.word_json);
+      if (String(stored?.word?.text || "").toLowerCase().trim() === needle) {
+        return { ...payload, card_id: row.id, generated_at: row.generated_at };
+      }
+    } catch {
+      /* ignore malformed row */
+    }
+  }
+  return payload;
+}
+
 function saveDailyWord(userId, date, payload) {
   db.prepare(`
     INSERT INTO daily_words (user_id, date, word_json, generated_at)
     VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-  `).run(userId, date, JSON.stringify(payload));
+  `).run(userId, date, JSON.stringify(stripResponseStamp(payload)));
 }
 
 function updateStudyStats(userId) {
@@ -1152,7 +1182,7 @@ function updateOrInsertDailyWord(userId, date, payload) {
         const existing = JSON.parse(row.word_json);
         if (String(existing?.word?.text || "").toLowerCase().trim() === needle) {
           db.prepare("UPDATE daily_words SET word_json = ? WHERE id = ?").run(
-            JSON.stringify(payload),
+            JSON.stringify(stripResponseStamp(payload)),
             row.id
           );
           return;
@@ -2395,7 +2425,8 @@ async function enrichIfNeeded(payload, user) {
     applyCuratedGloss(hydratePayloadAudio(payload), user),
     user
   );
-  if (process.env.NODE_ENV === "test") return hydrated;
+  const stamp = (card) => stampCurrentCard(user?.id, card, card?.date || todayDate());
+  if (process.env.NODE_ENV === "test") return stamp(hydrated);
 
   // Queued / cached words with a usable gloss must return immediately.
   // IPA is attached from cache above so Next stays instant.
@@ -2403,7 +2434,7 @@ async function enrichIfNeeded(payload, user) {
     if (shouldBackgroundPolish(hydrated.word)) {
       scheduleBackgroundGlossPolish(user, hydrated);
     }
-    return hydrated;
+    return stamp(hydrated);
   }
 
   const enriched = attachCachedWordMeta(await enrichPayloadWordMeta(hydrated, user), user);
@@ -2420,7 +2451,7 @@ async function enrichIfNeeded(payload, user) {
   if (wordMetaNeedsEnrichment(enriched.word) || shouldBackgroundPolish(enriched.word)) {
     scheduleBackgroundGlossPolish(user, enriched);
   }
-  return enriched;
+  return stamp(enriched);
 }
 
 /**
@@ -2813,6 +2844,8 @@ module.exports = {
   validateAllCandidates,
   getCachedDailyWord,
   saveDailyWord,
+  stampCurrentCard,
+  stripResponseStamp,
   updateOrInsertDailyWord,
   uniqueRecentSummaries,
   deliverPayload,
